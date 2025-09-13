@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Happy Birthday Ash Mufareh</title>
+  <style>
+    body {
+      margin: 0;
+      overflow: hidden;
+      background-color: #2c3e50;
+      background-image: linear-gradient(rgba(255,255,255,0.15) 1px, transparent 1px);
+      background-size: 100% 40px;
+      color: white;
+      text-align: center;
+      font-family: Arial, sans-serif;
+    }
+
+    .content {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      z-index: 3;
+    }
+
+    .content img {
+      width: 200px;
+      height: 200px;
+      border-radius: 50%;
+      border: 5px solid white;
+      margin-bottom: 20px;
+    }
+
+    .content h1 {
+      font-size: 40px;
+      margin: 10px 0;
+      text-shadow: 2px 2px 5px black;
+    }
+
+    .whatsapp-share, .music-btn {
+      margin-top: 20px;
+      display: inline-block;
+      padding: 12px 20px;
+      border-radius: 30px;
+      text-decoration: none;
+      font-weight: bold;
+      font-size: 18px;
+      cursor: pointer;
+    }
+
+    .whatsapp-share {
+      background: #25D366;
+      color: white;
+    }
+
+    .music-btn {
+      background: #ff4081;
+      color: white;
+      border: none;
+    }
+
+    canvas {
+      position: absolute;
+      top: 0;
+      left: 0;
+      z-index: 1;
+    }
+
+    .balloon {
+      position: absolute;
+      bottom: -150px;
+      width: 80px;
+      height: 100px;
+      border-radius: 50%;
+      animation: float 12s linear infinite;
+      z-index: 2;
+    }
+    .balloon::after {
+      content: '';
+      position: absolute;
+      bottom: -20px;
+      left: 50%;
+      width: 2px;
+      height: 30px;
+      background: #fff;
+      transform: translateX(-50%);
+    }
+
+    @keyframes float {
+      0% { transform: translateY(0) rotate(0deg); opacity: 1; }
+      100% { transform: translateY(-110vh) rotate(360deg); opacity: 0; }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="fireworks"></canvas>
+
+  <!-- Balloons -->
+  <div class="balloon" style="left:10%; background:#ff4081; animation-delay:0s;"></div>
+  <div class="balloon" style="left:30%; background:#ffeb3b; animation-delay:3s;"></div>
+  <div class="balloon" style="left:50%; background:#4caf50; animation-delay:6s;"></div>
+  <div class="balloon" style="left:70%; background:#2196f3; animation-delay:1s;"></div>
+  <div class="balloon" style="left:90%; background:#ff9800; animation-delay:4s;"></div>
+
+  <div class="content">
+    <img src="ash-mufareh_orig-72070286.jpg" alt="Ash Mufareh">
+    <h1>🎉 Happy Birthday Ash Mufareh 🎉</h1>
+    <a class="whatsapp-share" 
+       href="https://api.whatsapp.com/send?text=🎉 Happy Birthday Ash Mufareh! 🎂🎆" 
+       target="_blank">Share on WhatsApp</a>
+    <br>
+    <button class="music-btn" onclick="playMusic()">▶ Play Happy Birthday Song</button>
+
+    <!-- Google AdSense Placeholder -->
+    <div style="margin-top:20px;">
+      <ins class="adsbygoogle"
+           style="display:block; text-align:center;"
+           data-ad-client="ca-pub-XXXXXXXXXXXXXXXX"
+           data-ad-slot="YYYYYYYYYY"
+           data-ad-format="auto"
+           data-full-width-responsive="true"></ins>
+      <script>
+           (adsbygoogle = window.adsbygoogle || []).push({});
+      </script>
+    </div>
+  </div>
+
+  <!-- Music -->
+  <audio id="bg-music" loop>
+    <source src="https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3" type="audio/mpeg">
+    Your browser does not support the audio element.
+  </audio>
+
+  <script>
+    const audio = document.getElementById('bg-music');
+
+    // Autoplay unlock
+    function unlockAutoplay() {
+      const ctx = new (window.AudioContext || window.webkitAudioContext)();
+      const buffer = ctx.createBuffer(1, 1, 22050);
+      const source = ctx.createBufferSource();
+      source.buffer = buffer;
+      source.connect(ctx.destination);
+      source.start(0);
+
+      audio.play().catch(() => {
+        console.log('Autoplay blocked, click Play button.');
+      });
+    }
+
+    window.addEventListener('click', unlockAutoplay, { once: true });
+    window.addEventListener('touchstart', unlockAutoplay, { once: true });
+
+    function playMusic() {
+      audio.play();
+    }
+
+    // Fireworks
+    const canvas = document.getElementById('fireworks');
+    const ctx = canvas.getContext('2d');
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+
+    let fireworks = [];
+    let particles = [];
+
+    function random(min, max) {
+      return Math.random() * (max - min) + min;
+    }
+
+    class Firework {
+      constructor(x, y, targetY, color) {
+        this.x = x;
+        this.y = canvas.height;
+        this.targetY = targetY;
+        this.color = color;
+        this.speed = 5;
+        this.exploded = false;
+      }
+      update() {
+        this.y -= this.speed;
+        if (this.y <= this.targetY) {
+          this.exploded = true;
+          createExplosion(this.x, this.y, this.color);
+        }
+      }
+      draw() {
+        ctx.beginPath();
+        ctx.arc(this.x, this.y, 3, 0, Math.PI * 2);
+        ctx.fillStyle = this.color;
+        ctx.fill();
+      }
+    }
+
+    class Particle {
+      constructor(x, y, color) {
+        this.x = x;
+        this.y = y;
+        this.color = color;
+        this.radius = 2;
+        this.speed = random(2, 7);
+        this.angle = random(0, Math.PI * 2);
+        this.life = 100;
+      }
+      update() {
+        this.x += Math.cos(this.angle) * this.speed;
+        this.y += Math.sin(this.angle) * this.speed + 0.5;
+        this.life--;
+        this.radius *= 0.96;
+      }
+      draw() {
+        ctx.beginPath();
+        ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
+        ctx.fillStyle = this.color;
+        ctx.fill();
+      }
+    }
+
+    function createExplosion(x, y, color) {
+      for (let i = 0; i < 70; i++) {
+        particles.push(new Particle(x, y, color));
+      }
+    }
+
+    function animate() {
+      ctx.fillStyle = 'rgba(0,0,0,0.2)';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      fireworks.forEach((fw, i) => {
+        fw.update();
+        fw.draw();
+        if (fw.exploded) fireworks.splice(i, 1);
+      });
+
+      particles.forEach((p, i) => {
+        p.update();
+        p.draw();
+        if (p.life <= 0) particles.splice(i, 1);
+      });
+
+      requestAnimationFrame(animate);
+    }
+
+    setInterval(() => {
+      const x = random(100, canvas.width - 100);
+      const targetY = random(100, canvas.height / 2);
+      const colors = ['#ff0043', '#14fc56', '#1e90ff', '#ff9d00', '#ffff00'];
+      const color = colors[Math.floor(Math.random() * colors.length)];
+      fireworks.push(new Firework(x, canvas.height, targetY, color));
+    }, 1200);
+
+    animate();
+
+    window.addEventListener('resize', () => {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    });
+  </script>
+
+  <!-- Google AdSense script -->
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js"></script>
+</body>
+</html>
+<script type="text/javascript">
+	atOptions = {
+		'key' : '70144ff1b681a735695a019b9f4ab0e7',
+		'format' : 'iframe',
+		'height' : 60,
+		'width' : 468,
+		'params' : {}
+	};
+</script>
+<script type="text/javascript" src="//www.highperformanceformat.com/70144ff1b681a735695a019b9f4ab0e7/invoke.js"></script>
